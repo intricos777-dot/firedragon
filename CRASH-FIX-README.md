@@ -1,27 +1,21 @@
-# Firedragon Crash Fix — Software-Render Fallback
+# Firedragon Crash Fix — Software-Render Fallback (ARCHIVED)
 
 FireDragon 13.15.1 (Firefox 162.0) crashes with SIGSEGV ~10s after launch under NVIDIA VRAM pressure
 (WebRender "Failed to obtain buffer" / NVKMS "Out of memory", e.g. after closing Helldivers 2).
 
-This repo contains a persistent `user.js` that fully disables WebRender, hardware acceleration,
+This repo previously contained a persistent `user.js` that fully disabled WebRender, hardware acceleration,
 and the GPU process so the browser stays alive under low VRAM.
 
-## Files
+## Status: HARDWARE ACCELERATION RESTORED
 
-- `profile/userjs/crash-fix.user.js` — the prefs to drop into your active Firedragon profile
-- `CRASH-FIX-README.md` — this file
+The crash-fix has been removed. Hardware acceleration is now enabled via the main `profile/userjs/user.js`.
 
-## Apply
+## Files (Archived)
 
-Copy `crash-fix.user.js` into your active Firedragon profile:
+- `profile/userjs/user.js` — main profile with hardware acceleration enabled
+- `CRASH-FIX-README.md` — this file (archived reference)
 
-```bash
-cp profile/userjs/crash-fix.user.js ~/.firedragon/<your-profile>/user.js
-```
-
-Then restart Firedragon. `user.js` is applied at every startup and is not overwritten like `prefs.js`.
-
-## What it disables
+## What was disabled (for reference)
 
 - WebRender (master switch + per-content + compositor + software)
 - Hardware-accelerated layers/compositor
@@ -29,14 +23,21 @@ Then restart Firedragon. `user.js` is applied at every startup and is not overwr
 - Hardware canvas/content acceleration
 - Hardware video decoding (VA-API)
 
-## Re-enable hardware acceleration
+## Re-enable hardware acceleration (done)
 
-When VRAM pressure is gone, set these prefs back to `true` (or remove `user.js`):
+The following prefs are now set to hardware-accelerated values in `profile/userjs/user.js`:
 
-- `gfx.webrender.enabled`
-- `gfx.webrender.all`
-- `layers.acceleration.disabled`
-- `gfx.process.force.enabled`
-- `media.hardware-video-decoding.enabled`
+- `gfx.webrender.enabled` = true
+- `gfx.webrender.all` = true
+- `layers.acceleration.disabled` = false
+- `gfx.process.force.enabled` = true
+- `media.hardware-video-decoding.enabled` = true
+- `gfx.webrender.software` = false
+- `layers.acceleration.force-enabled` = true
+- `gfx.canvas.azure.accelerated` = true
+- `gfx.content.azure.accelerated` = true
+- `media.ffmpeg.vaapi.enabled` = true
 
-And set `gfx.webrender.software` / `layers.acceleration.force-enabled` back to `false`.
+## Re-apply crash fix if needed
+
+If VRAM pressure returns, create a new `profile/userjs/crash-fix.user.js` with the software-render prefs.
